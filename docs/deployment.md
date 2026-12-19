@@ -197,6 +197,8 @@ npm ci && npm run build
 example-app migrate --force
 ```
 
+Replace `example-app` with the `name` in your `Cargo.toml` file, which is what Cargo names your binary, not the name of your Cloud application or repository.
+
 Cloud runs your binary to serve your application. For queued jobs, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud` to use Cloud's [managed queues](queues.md#laravel-cloud). For [broadcasting](broadcasting.md), use Cloud's managed Reverb instead of running the local [`reverb:start`](websockets.md) server in production.
 
 Application logs, scheduled command output, and reported server errors stream to Cloud's [Logs](https://laravel.com/cloud/docs/logs) page automatically.
