@@ -12,6 +12,7 @@
 - [Running migrations](#running-migrations)
 - [Queue workers and the scheduler](#queue-workers-and-the-scheduler)
 - [Deploying to Laravel Cloud](#deploying-to-laravel-cloud)
+    - [Running commands on Cloud](#running-commands-on-cloud)
 
 <a name="introduction"></a>
 ## Introduction
@@ -197,10 +198,37 @@ npm ci && npm run build
 example-app migrate --force
 ```
 
+In these commands, `example-app` stands for your binary, which is named after the `name` in your `Cargo.toml` file. It isn't the name of your Cloud application or your Git repository. If your `Cargo.toml` file has `name = "acme-api"`, your deploy command is `acme-api migrate --force`. Cloud copies the binary to `/var/www/bin` and adds that directory to your `PATH`, so the name alone works, and `/var/www/bin/acme-api` is the full path.
+
 Cloud runs your binary to serve your application. For queued jobs, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud` to use Cloud's [managed queues](queues.md#laravel-cloud). For [broadcasting](broadcasting.md), use Cloud's managed Reverb instead of running the local [`reverb:start`](websockets.md) server in production.
 
 Application logs, scheduled command output, and reported server errors stream to Cloud's [Logs](https://laravel.com/cloud/docs/logs) page automatically.
 
 Cloud runs your [scheduled tasks](scheduling.md) too, with no cron entry to manage. Enable the **Scheduler** toggle on your environment's App cluster, as Cloud's [scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks) shows, and Cloud runs `schedule:run` every minute. When your environment runs several instances, mark tasks that should run only once with [`on_one_runner`](scheduling.md#running-on-one-runner), and set `CACHE_STORE` to a store every instance shares, such as `database`.
+
+<a name="running-commands-on-cloud"></a>
+### Running commands on Cloud
+
+A Laravel Rust application has no `artisan` file. Its console commands are compiled into its binary, so you run a command on Cloud by passing it to your binary, just as you would on your own machine.
+
+To run a command once, open your environment in the Cloud dashboard, choose its **Commands** tab, and click **Open console**. The console is a terminal on one of your environment's instances, with your environment's variables and database already set:
+
+```shell
+example-app migrate:status
+```
+
+Cloud sets `APP_ENV=production`, so commands that change your database ask you to confirm first. In the console you may answer the prompt. Where you can't, such as in deploy commands or with `cloud command:run` from the [Cloud CLI](https://laravel.com/cloud/docs/api/cli), pass `--force`:
+
+```shell
+example-app migrate --force
+example-app db:seed --force
+```
+
+> [!WARNING]
+> [`migrate:fresh`](migrations.md#rebuilding-the-database) drops every table in the environment's database before it migrates. Run it only against a database you can afford to lose, such as a staging environment's:
+>
+> ```shell
+> example-app migrate:fresh --seed --force
+> ```
 
 To deploy your first application, [get started with Laravel Cloud](https://laravel.com/cloud).
